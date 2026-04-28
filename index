@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urban Hive | Architects, Planners & Interior Designers</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- EmailJS -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        primary: '#111827', // Deep gray/black
+                        secondary: '#D97706', // Amber/Gold for accents
+                        light: '#F3F4F6',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles for SPA and Animations */
+        .page-view {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .page-view.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .floating-call {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 50;
+            background-color: #D97706;
+            color: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(217, 119, 6, 0.4);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+        .floating-call:hover {
+            transform: scale(1.1);
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(217, 119, 6, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0); }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            backdrop-filter: blur(5px);
+        }
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Review Slider */
+        .slider-container {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+        }
+        .slide {
+            min-width: 100%;
+        }
+        
+        /* Hide Tawk.to badge to prevent overlap if needed */
+        /* iframe#tawkchat-minified-iframe-element { right: 20px !important; } */
+    </style>
+</head>
+<body class="bg-white text-gray-800 font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- Header Navigation -->
+    <header class="bg-primary text-white sticky top-0 z-40 shadow-lg">
+        <div class="container mx-auto px-4 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center cursor-pointer" onclick="navTo('home')">
+                <i class="fa-solid fa-cube text-3xl text-secondary mr-3"></i>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-serif font-bold tracking-wider">URBAN HIVE</h1>
+                    <p class="text-[10px] md:text-xs tracking-widest text-gray-400 uppercase">Architects & Planners</p>
+                </div>
+            </div>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden md:flex space-x-8 text-sm font-medium">
+                <button onclick="navTo('home')" class="nav-link hover:text-secondary transition">HOME</button>
+                <button onclick="navTo('services')" class="nav-link hover:text-secondary transition">SERVICES</button>
+                <button onclick="navTo('projects')" class="nav-link hover:text-secondary transition">PROJECTS</button>
+                <button onclick="navTo('reviews')" class="nav-link hover:text-secondary transition">REVIEWS</button>
+                <button onclick="navTo('contact')" class="bg-secondary text-white px-5 py-2 rounded hover:bg-yellow-600 transition">CONTACT US</button>
+            </nav>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="md:hidden text-2xl focus:outline-none">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Nav Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-gray-800 border-t border-gray-700">
+            <div class="flex flex-col px-4 py-2 space-y-3">
+                <button onclick="navTo('home')" class="text-left py-2 border-b border-gray-700">Home</button>
+                <button onclick="navTo('services')" class="text-left py-2 border-b border-gray-700">Services</button>
+                <button onclick="navTo('projects')" class="text-left py-2 border-b border-gray-700">Projects</button>
+                <button onclick="navTo('reviews')" class="text-left py-2 border-b border-gray-700">Reviews</button>
+                <button onclick="navTo('contact')" class="text-left py-2 text-secondary font-bold">Contact Us</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow">
+        
+        <!-- ==================== HOME PAGE ==================== -->
+        <div id="home" class="page-view active">
+            <!-- Hero Section -->
+            <section class="relative h-[80vh] flex items-center justify-center bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');">
+                <div class="absolute inset-0 bg-black bg-opacity-60"></div>
+                <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+                    <h2 class="text-sm md:text-lg text-secondary font-bold tracking-[0.2em] mb-4 uppercase">Shaping the future of spaces</h2>
+                    <h1 class="text-4xl md:text-6xl lg:text-7xl font-serif text-white mb-6 leading-tight">Mastering Craft &<br>Innovative Design</h1>
+                    <p class="text-gray-300 text-lg mb-8 max-w-2xl mx-auto">We provide holistic, end-to-end solutions from urban master planning to the finest interior details.</p>
+                    <button onclick="navTo('projects')" class="bg-secondary text-white px-8 py-3 rounded-md text-lg font-medium hover:bg-yellow-600 transition shadow-lg">View Our Work</button>
+                </div>
+            </section>
+
+            <!-- About Brief -->
+            <section class="py-20 bg-white">
+                <div class="container mx-auto px-4 lg:px-8 grid md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h3 class="text-secondary font-bold tracking-wider text-sm mb-2">ABOUT URBAN HIVE</h3>
+                        <h2 class="text-3xl md:text-4xl font-serif font-bold text-primary mb-6">Designing dreams with economic reality.</h2>
+                        <p class="text-gray-600 mb-4 leading-relaxed">
+                            URBAN HIVE is a growing company consisting of a talented pool of people who believe in hard work and determination. Our goal is to assist and lead our clients to fulfill their dreams using available economic resources, latest technology, and innovative design techniques.
+                        </p>
+                        <p class="text-gray-600 mb-6 leading-relaxed">
+                            We work from the scale of urban level down to the detail of a door handle. Our holistic approach allows us to devise completely integrated design solutions.
+                        </p>
+                        <button onclick="navTo('contact')" class="text-secondary font-bold flex items-center hover:text-primary transition">
+                            Let's Talk <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80" class="rounded-lg shadow-lg w-full h-64 object-cover" alt="Architecture">
+                        <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=600&q=80" class="rounded-lg shadow-lg w-full h-64 object-cover mt-8" alt="Interior Design">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Home Services Highlights -->
+            <section class="py-20 bg-light">
+                <div class="container mx-auto px-4 lg:px-8">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl font-serif font-bold text-primary">Our Expertise</h2>
+                        <p class="text-gray-600 mt-4 max-w-2xl mx-auto">Comprehensive solutions requiring varied qualifications, fully integrated under one roof.</p>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-8" id="home-services-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                    <div class="text-center mt-10">
+                        <button onclick="navTo('services')" class="border-2 border-primary text-primary px-8 py-3 rounded-md hover:bg-primary hover:text-white transition">View All Services</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Home Reviews Slider -->
+            <section class="py-20 bg-primary text-white overflow-hidden">
+                <div class="container mx-auto px-4 lg:px-8 text-center">
+                    <i class="fa-solid fa-quote-left text-4xl text-secondary mb-6"></i>
+                    <div class="relative max-w-3xl mx-auto">
+                        <div class="overflow-hidden">
+                            <div class="slider-container" id="reviews-slider">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                        <div class="flex justify-center space-x-2 mt-8" id="slider-dots">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== SERVICES PAGE ==================== -->
+        <div id="services" class="page-view">
+            <div class="bg-primary text-white py-20 text-center">
+                <h1 class="text-4xl md:text-5xl font-serif font-bold mb-4">Our Services</h1>
+                <p class="text-gray-400 max-w-2xl mx-auto px-4">End-to-end solutions in architecture, planning, and interior design.</p>
+            </div>
+            <section class="py-20 bg-white">
+                <div class="container mx-auto px-4 lg:px-8">
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="all-services-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== PROJECTS PAGE ==================== -->
+        <div id="projects" class="page-view">
+            <div class="bg-primary text-white py-20 text-center">
+                <h1 class="text-4xl md:text-5xl font-serif font-bold mb-4">Featured Projects</h1>
+                <p class="text-gray-400 max-w-2xl mx-auto px-4">A showcase of our dedication to craftsmanship and innovation.</p>
+            </div>
+            <section class="py-20 bg-light">
+                <div class="container mx-auto px-4 lg:px-8">
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="projects-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== REVIEWS PAGE ==================== -->
+        <div id="reviews" class="page-view">
+            <div class="bg-primary text-white py-20 text-center">
+                <h1 class="text-4xl md:text-5xl font-serif font-bold mb-4">Client Testimonials</h1>
+                <p class="text-gray-400 max-w-2xl mx-auto px-4">What our clients say about their experience with Urban Hive.</p>
+            </div>
+            <section class="py-20 bg-white">
+                <div class="container mx-auto px-4 lg:px-8">
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="all-reviews-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== CONTACT PAGE ==================== -->
+        <div id="contact" class="page-view">
+            <div class="bg-primary text-white py-20 text-center">
+                <h1 class="text-4xl md:text-5xl font-serif font-bold mb-4">Contact Us</h1>
+                <p class="text-gray-400 max-w-2xl mx-auto px-4">Let's discuss how we can bring your vision to life.</p>
+            </div>
+            
+            <section class="py-16 bg-white">
+                <div class="container mx-auto px-4 lg:px-8 grid md:grid-cols-2 gap-12">
+                    
+                    <!-- Contact Info & Map -->
+                    <div>
+                        <h2 class="text-3xl font-serif font-bold text-primary mb-6">Get in Touch</h2>
+                        <div class="space-y-6 mb-8">
+                            <div class="flex items-start">
+                                <i class="fa-solid fa-location-dot text-secondary text-xl mt-1 mr-4"></i>
+                                <div>
+                                    <h4 class="font-bold text-primary">Office Address</h4>
+                                    <p class="text-gray-600">Street No. 2, Krishna Giri Enclave,<br>Tarnaka, Secunderabad,<br>Telangana 500017</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fa-solid fa-phone text-secondary text-xl mt-1 mr-4"></i>
+                                <div>
+                                    <h4 class="font-bold text-primary">Phone</h4>
+                                    <p class="text-gray-600"><a href="tel:08897954568" class="hover:text-secondary">088979 54568</a></p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fa-solid fa-envelope text-secondary text-xl mt-1 mr-4"></i>
+                                <div>
+                                    <h4 class="font-bold text-primary">Email</h4>
+                                    <p class="text-gray-600"><a href="mailto:info@urbanhive.co.in" class="hover:text-secondary">info@urbanhive.co.in</a></p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fa-solid fa-globe text-secondary text-xl mt-1 mr-4"></i>
+                                <div>
+                                    <h4 class="font-bold text-primary">Website</h4>
+                                    <p class="text-gray-600"><a href="http://urbanhive.co.in" target="_blank" class="hover:text-secondary">urbanhive.co.in</a></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Embedded Google Map -->
+                        <div class="w-full h-64 rounded-lg overflow-hidden shadow-md">
+                            <iframe 
+                                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3806.840254395029!2d78.5303977!3d17.4206037!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb9ec000000001%3A0x633d7b4db92a1012!2sKrishna%20Giri%20Enclave%2C%20Tarnaka!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin" 
+                                width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+                            </iframe>
+                        </div>
+                    </div>
+
+                    <!-- Contact Form (EmailJS) -->
+                    <div class="bg-light p-8 rounded-lg shadow-md">
+                        <h3 class="text-2xl font-serif font-bold text-primary mb-6">Send a Message</h3>
+                        <form id="contact-form" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                <input type="text" name="user_name" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-secondary focus:border-secondary outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                <input type="email" name="user_email" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-secondary focus:border-secondary outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                                <input type="tel" name="user_phone" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-secondary focus:border-secondary outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Project Details / Message</label>
+                                <textarea name="message" rows="4" required class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-secondary focus:border-secondary outline-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-secondary text-white font-bold py-3 px-4 rounded-md hover:bg-yellow-600 transition shadow-md">
+                                Send Message
+                            </button>
+                            <p id="form-status" class="text-center mt-4 font-medium hidden"></p>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-gray-300 pt-16 pb-8 border-t-4 border-secondary">
+        <div class="container mx-auto px-4 lg:px-8 grid md:grid-cols-4 gap-8 mb-8">
+            <div class="col-span-1 md:col-span-2">
+                <div class="flex items-center mb-4">
+                    <i class="fa-solid fa-cube text-3xl text-secondary mr-3"></i>
+                    <div>
+                        <h2 class="text-xl font-serif font-bold text-white tracking-wider">URBAN HIVE</h2>
+                    </div>
+                </div>
+                <p class="mb-6 max-w-sm">Architects, planners & interior designers dedicated to devising completely integrated design solutions with innovative techniques.</p>
+                <div class="flex space-x-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-secondary hover:text-white transition"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-secondary hover:text-white transition"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-secondary hover:text-white transition"><i class="fa-brands fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            
+            <div>
+                <h3 class="text-white font-bold mb-4 uppercase text-sm tracking-wider">Quick Links</h3>
+                <ul class="space-y-2">
+                    <li><button onclick="navTo('home')" class="hover:text-secondary transition">Home</button></li>
+                    <li><button onclick="navTo('services')" class="hover:text-secondary transition">Services</button></li>
+                    <li><button onclick="navTo('projects')" class="hover:text-secondary transition">Projects</button></li>
+                    <li><button onclick="navTo('contact')" class="hover:text-secondary transition">Contact Us</button></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h3 class="text-white font-bold mb-4 uppercase text-sm tracking-wider">Contact</h3>
+                <p class="mb-2"><i class="fa-solid fa-map-marker-alt text-secondary mr-2"></i> Tarnaka, Secunderabad 500017</p>
+                <p class="mb-2"><i class="fa-solid fa-phone text-secondary mr-2"></i> 088979 54568</p>
+                <p><i class="fa-solid fa-envelope text-secondary mr-2"></i> info@urbanhive.co.in</p>
+            </div>
+        </div>
+        <div class="container mx-auto px-4 lg:px-8 border-t border-gray-800 pt-8 text-center text-sm">
+            <p>&copy; 2026 Urban Hive Architects, Planners & Interior Designers. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Floating Call Button -->
+    <a href="tel:08897954568" class="floating-call" title="Call Us Now">
+        <i class="fa-solid fa-phone text-2xl"></i>
+    </a>
+
+    <!-- Detail Modal (Used for both Services and Projects) -->
+    <div id="detail-modal" class="modal">
+        <div class="bg-white rounded-lg overflow-hidden max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 bg-black bg-opacity-50 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-secondary z-10 transition">
+                <i class="fa-solid fa-times"></i>
+            </button>
+            <div id="modal-image" class="h-64 md:h-80 w-full bg-cover bg-center"></div>
+            <div class="p-6 md:p-8 overflow-y-auto">
+                <h2 id="modal-title" class="text-2xl md:text-3xl font-serif font-bold text-primary mb-2">Title</h2>
+                <h4 id="modal-subtitle" class="text-secondary font-medium mb-4">Subtitle</h4>
+                <div id="modal-content" class="text-gray-600 space-y-4 leading-relaxed">
+                    <!-- Dynamic Content -->
+                </div>
+                <div class="mt-8 pt-6 border-t border-gray-200">
+                    <button onclick="closeModal(); navTo('contact')" class="bg-primary text-white px-6 py-2 rounded hover:bg-gray-800 transition">Inquire About This</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC & DATA                    -->
+    <!-- ========================================== -->
+    <script>
+        // --- 1. Data Definitions ---
+        
+        const servicesData = [
+            {
+                id: 's1',
+                title: 'Architectural Design',
+                icon: 'fa-pen-ruler',
+                img: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=800&q=80',
+                shortDesc: 'Innovative architectural solutions tailored to environmental contexts and client aspirations.',
+                fullDesc: '<p>Our architectural services form the core of Urban Hive. We believe in creating spaces that are not only visually striking but highly functional and sustainable. From residential villas to large-scale commercial complexes, our process involves rigorous site analysis, conceptualization, detailed 3D modeling, and execution drawings.</p><p>We coordinate closely with structural, electrical, and plumbing consultants to ensure seamless execution.</p>'
+            },
+            {
+                id: 's2',
+                title: 'Interior Design',
+                icon: 'fa-couch',
+                img: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80',
+                shortDesc: 'Crafting elegant, functional, and personalized interior spaces for residential and commercial clients.',
+                fullDesc: '<p>Our interior design team, working with our Fabience brand, specializes in luxury modular furniture and bespoke interiors. We focus on attention to detail, material selection, lighting, and spatial flow.</p><p>Whether it is designing modern kitchens, stylish wardrobes, or complete corporate offices, we ensure the final space perfectly aligns with the client’s lifestyle and brand identity.</p>'
+            },
+            {
+                id: 's3',
+                title: 'Urban Planning',
+                icon: 'fa-city',
+                img: 'https://images.unsplash.com/photo-1449844908441-8829872d2607?auto=format&fit=crop&w=800&q=80',
+                shortDesc: 'Master planning and urban development strategies for sustainable communities.',
+                fullDesc: '<p>We approach urban planning with a holistic view, focusing on sustainable development, infrastructural efficiency, and community well-being. Our in-house urban planners analyze demographic data, environmental factors, and zoning laws to create comprehensive master plans.</p>'
+            },
+            {
+                id: 's4',
+                title: 'Turnkey Projects',
+                icon: 'fa-key',
+                img: 'https://images.unsplash.com/photo-1504307651254-35680f356f58?auto=format&fit=crop&w=800&q=80',
+                shortDesc: 'End-to-end execution from concept design to final handover.',
+                fullDesc: '<p>For clients seeking a hassle-free experience, we offer Turnkey Project services. Urban Hive takes full responsibility for the entire project lifecycle—design, procurement, construction, and final finishing. This ensures strict quality control, adherence to timelines, and budget management.</p>'
+            },
+            {
+                id: 's5',
+                title: 'Landscape Architecture',
+                icon: 'fa-leaf',
+                img: 'https://images.unsplash.com/photo-1558904541-efa843a96f0f?auto=format&fit=crop&w=800&q=80',
+                shortDesc: 'Integrating built environments seamlessly with nature.',
+                fullDesc: '<p>We design outdoor spaces that harmonize with the architecture. Our landscape designs focus on native plantations, water conservation, and creating relaxing, aesthetically pleasing outdoor zones for residential and commercial properties.</p>'
+            },
+            {
+                id: 's6',
+                title: 'Project Management',
+                icon: 'fa-list-check',
+                img: 'https://images.unsplash.com/photo-1541888086425-d81bb19240f5?auto=format&fit=crop&w=800&q=80',
+                shortDesc: 'Expert supervision to ensure your project is completed on time and within budget.',
+                fullDesc: '<p>Our project management consultancy (PMC) ensures that the design intent is flawlessly executed on-site. We manage contractors, oversee material quality, and enforce strict safety and timeline protocols.</p>'
+            }
+        ];
+
+        const projectsData = [
+            {
+                id: 'p1',
+                title: 'Jubilee Hills Residence',
+                category: 'Architecture & Interior',
+                img: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80',
+                desc: '<p>A luxury contemporary villa located in Jubilee Hills, Hyderabad. The design features an open-plan layout, expansive glass facades to maximize natural light, and bespoke interior furnishings curated by our Fabience team.</p><p>Completed in 2024, this project showcases our ability to blend modern architectural lines with warm, inviting interiors.</p>'
+            },
+            {
+                id: 'p2',
+                title: 'TechHub Commercial Space',
+                category: 'Interior Design',
+                img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
+                desc: '<p>A 20,000 sq ft office space designed for a fast-growing tech startup in Hitech City. The focus was on creating collaborative workspaces, ergonomic workstations, and vibrant breakout zones.</p>'
+            },
+            {
+                id: 'p3',
+                title: 'Tarnaka Boutique Hotel',
+                category: 'Turnkey Project',
+                img: 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=800&q=80',
+                desc: '<p>An end-to-end turnkey solution for a 40-room boutique hotel. We managed everything from the structural modifications of the existing building to the final selection of linen.</p>'
+            },
+            {
+                id: 'p4',
+                title: 'Banjara Hills Apartment',
+                category: 'Interior Design',
+                img: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=800&q=80',
+                desc: '<p>A premium interior makeover for a 4BHK apartment. Featuring luxury modular kitchens, custom wardrobes, and smart-home integration.</p>'
+            },
+            {
+                id: 'p5',
+                title: 'Eco-Resort Masterplan',
+                category: 'Urban Planning & Landscape',
+                img: 'https://images.unsplash.com/photo-1582610116397-edb318620f90?auto=format&fit=crop&w=800&q=80',
+                desc: '<p>Master planning and landscape architecture for a 15-acre eco-resort outside Hyderabad, focusing on sustainable building materials and natural water harvesting systems.</p>'
+            },
+            {
+                id: 'p6',
+                title: 'Secunderabad Retail Plaza',
+                category: 'Architecture',
+                img: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=800&q=80',
+                desc: '<p>A multi-story commercial retail complex designed with modern composite materials and dynamic facade lighting.</p>'
+            }
+        ];
+
+        const reviewsData = [
+            { name: "Rahul Sharma", text: "Urban Hive transformed our empty plot into a stunning home. Their attention to detail and professional approach from planning to interior execution was flawless.", role: "Homeowner, Jubilee Hills" },
+            { name: "Priya Reddy", text: "We hired them for our office interior in Madhapur. The design is modern, functional, and perfectly reflects our company culture. Highly recommend their turnkey services.", role: "CEO, TechFlow" },
+            { name: "Anil Kumar", text: "Excellent architectural services! They really understand how to balance budget constraints with premium aesthetics. The team at Tarnaka is very responsive.", role: "Property Developer" },
+            { name: "Sneha Desai", text: "Their Fabience modular kitchen and wardrobes are of top-notch quality. The 3D visualizations they provided exactly matched the final outcome.", role: "Client, Banjara Hills" }
+        ];
+
+        // --- 2. SPA Navigation Logic ---
+        
+        function navTo(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+            // Show target page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Close mobile menu if open
+            document.getElementById('mobile-menu').classList.add('hidden');
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+
+            // Update URL hash without jumping
+            history.pushState(null, null, `#${pageId}`);
+        }
+
+        // Handle browser back/forward buttons
+        window.addEventListener('popstate', () => {
+            const hash = window.location.hash.replace('#', '') || 'home';
+            if(document.getElementById(hash)){
+                navTo(hash);
+            }
+        });
+
+        // Mobile Menu Toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // --- 3. Rendering Content ---
+
+        function renderServices() {
+            const homeGrid = document.getElementById('home-services-grid');
+            const allGrid = document.getElementById('all-services-grid');
+            
+            let homeHTML = '';
+            let allHTML = '';
+
+            servicesData.forEach((service, index) => {
+                const cardHTML = `
+                    <div class="bg-white p-8 rounded-lg shadow-sm hover:shadow-xl transition duration-300 border border-gray-100 group cursor-pointer" onclick="openModal('service', '${service.id}')">
+                        <div class="w-14 h-14 bg-light rounded-full flex items-center justify-center mb-6 group-hover:bg-secondary transition">
+                            <i class="fa-solid ${service.icon} text-2xl text-primary group-hover:text-white transition"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-primary mb-3">${service.title}</h3>
+                        <p class="text-gray-600 mb-4">${service.shortDesc}</p>
+                        <span class="text-secondary font-medium text-sm group-hover:text-primary transition">Read More &rarr;</span>
+                    </div>
+                `;
+                
+                if(index < 3) homeHTML += cardHTML;
+                allHTML += cardHTML;
+            });
+
+            if(homeGrid) homeGrid.innerHTML = homeHTML;
+            if(allGrid) allGrid.innerHTML = allHTML;
+        }
+
+        function renderProjects() {
+            const projectsGrid = document.getElementById('projects-grid');
+            let html = '';
+
+            projectsData.forEach(project => {
+                html += `
+                    <div class="group cursor-pointer rounded-lg overflow-hidden shadow-md bg-white hover:shadow-xl transition" onclick="openModal('project', '${project.id}')">
+                        <div class="h-64 overflow-hidden">
+                            <img src="${project.img}" alt="${project.title}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        </div>
+                        <div class="p-6">
+                            <p class="text-secondary text-xs font-bold tracking-widest uppercase mb-1">${project.category}</p>
+                            <h3 class="text-xl font-serif font-bold text-primary mb-2">${project.title}</h3>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if(projectsGrid) projectsGrid.innerHTML = html;
+        }
+
+        function renderReviews() {
+            // Home Slider
+            const slider = document.getElementById('reviews-slider');
+            const dots = document.getElementById('slider-dots');
+            let sliderHTML = '';
+            let dotsHTML = '';
+
+            // All Reviews Grid
+            const grid = document.getElementById('all-reviews-grid');
+            let gridHTML = '';
+
+            reviewsData.forEach((review, index) => {
+                // Slider Logic
+                sliderHTML += `
+                    <div class="slide px-4">
+                        <p class="text-xl md:text-2xl font-light italic mb-6 leading-relaxed">"${review.text}"</p>
+                        <h4 class="font-bold text-secondary">${review.name}</h4>
+                        <p class="text-sm text-gray-400">${review.role}</p>
+                    </div>
+                `;
+                dotsHTML += `<button class="w-3 h-3 rounded-full bg-gray-500 hover:bg-secondary transition ${index===0 ? 'bg-secondary' : ''}" onclick="goToSlide(${index})"></button>`;
+
+                // Grid Logic
+                gridHTML += `
+                    <div class="bg-light p-8 rounded-lg shadow-sm border border-gray-100">
+                        <i class="fa-solid fa-quote-left text-3xl text-secondary opacity-30 mb-4"></i>
+                        <p class="text-gray-700 italic mb-6">"${review.text}"</p>
+                        <div>
+                            <h4 class="font-bold text-primary">${review.name}</h4>
+                            <p class="text-sm text-gray-500">${review.role}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if(slider) slider.innerHTML = sliderHTML;
+            if(dots) dots.innerHTML = dotsHTML;
+            if(grid) grid.innerHTML = gridHTML;
+        }
+
+        // --- 4. Modal Logic ---
+
+        function openModal(type, id) {
+            const modal = document.getElementById('detail-modal');
+            const titleEl = document.getElementById('modal-title');
+            const subtitleEl = document.getElementById('modal-subtitle');
+            const contentEl = document.getElementById('modal-content');
+            const imgEl = document.getElementById('modal-image');
+
+            let data;
+            if(type === 'service') {
+                data = servicesData.find(s => s.id === id);
+                subtitleEl.textContent = "Service Overview";
+            } else {
+                data = projectsData.find(p => p.id === id);
+                subtitleEl.textContent = data.category;
+            }
+
+            if(data) {
+                titleEl.textContent = data.title;
+                contentEl.innerHTML = type === 'service' ? data.fullDesc : data.desc;
+                imgEl.style.backgroundImage = `url('${data.img}')`;
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden'; // Prevent background scroll
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('detail-modal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // --- 5. Slider Logic ---
+        let currentSlide = 0;
+        let slideInterval;
+
+        function goToSlide(index) {
+            const slider = document.getElementById('reviews-slider');
+            const dots = document.getElementById('slider-dots').children;
+            
+            currentSlide = index;
+            slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+            
+            Array.from(dots).forEach((dot, i) => {
+                dot.classList.remove('bg-secondary');
+                dot.classList.add('bg-gray-500');
+                if(i === currentSlide) {
+                    dot.classList.remove('bg-gray-500');
+                    dot.classList.add('bg-secondary');
+                }
+            });
+            resetInterval();
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % reviewsData.length;
+            goToSlide(currentSlide);
+        }
+
+        function resetInterval() {
+            clearInterval(slideInterval);
+            slideInterval = setInterval(nextSlide, 5000);
+        }
+
+        // --- 6. EmailJS Form Handling ---
+        
+        function initEmailJS() {
+            // *** IMPORTANT: REPLACE THESE WITH YOUR ACTUAL EMAILJS KEYS ***
+            const PUBLIC_KEY = "YOUR_PUBLIC_KEY_HERE"; 
+            
+            // Initialize only if a real key is provided (prevents console errors with dummy keys)
+            if(PUBLIC_KEY !== "YOUR_PUBLIC_KEY_HERE") {
+                emailjs.init(PUBLIC_KEY);
+            }
+
+            document.getElementById('contact-form').addEventListener('submit', function(event) {
+                event.preventDefault();
+                
+                const statusEl = document.getElementById('form-status');
+                statusEl.classList.remove('hidden', 'text-green-600', 'text-red-600');
+                statusEl.classList.add('text-gray-600');
+                statusEl.textContent = 'Sending message...';
+
+                // *** REPLACE WITH YOUR SERVICE ID AND TEMPLATE ID ***
+                const SERVICE_ID = 'YOUR_SERVICE_ID'; 
+                const TEMPLATE_ID = 'YOUR_TEMPLATE_ID';
+
+                if(SERVICE_ID === 'YOUR_SERVICE_ID') {
+                    // Simulation mode for demo
+                    setTimeout(() => {
+                        statusEl.textContent = "Thank you! Your message has been sent successfully. (Simulation)";
+                        statusEl.classList.add('text-green-600');
+                        this.reset();
+                    }, 1500);
+                    return;
+                }
+
+                emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, this)
+                    .then(function() {
+                        statusEl.textContent = "Thank you! Your message has been sent successfully.";
+                        statusEl.classList.add('text-green-600');
+                        document.getElementById('contact-form').reset();
+                    }, function(error) {
+                        statusEl.textContent = "Oops! Something went wrong. Please try again or call us directly.";
+                        statusEl.classList.add('text-red-600');
+                        console.log('FAILED...', error);
+                    });
+            });
+        }
+
+        // --- 7. Initialization ---
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            renderServices();
+            renderProjects();
+            renderReviews();
+            resetInterval();
+            initEmailJS();
+
+            // Check hash on load
+            const hash = window.location.hash.replace('#', '');
+            if(hash && document.getElementById(hash)) {
+                navTo(hash);
+            }
+        });
+
+    </script>
+
+    <!-- ========================================== -->
+    <!-- TAWK.TO CHATBOT SCRIPT                     -->
+    <!-- ========================================== -->
+    <script type="text/javascript">
+        // *** IMPORTANT: REPLACE 'YOUR_PROPERTY_ID' WITH ACTUAL TAWK.TO ID ***
+        // Example ID format: '6543210abcdef1234567890'
+        var TAWK_PROPERTY_ID = 'YOUR_PROPERTY_ID'; 
+        
+        if(TAWK_PROPERTY_ID !== 'YOUR_PROPERTY_ID') {
+            var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+            (function(){
+                var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+                s1.async=true;
+                s1.src='https://embed.tawk.to/' + TAWK_PROPERTY_ID + '/default';
+                s1.charset='UTF-8';
+                s1.setAttribute('crossorigin','*');
+                s0.parentNode.insertBefore(s1,s0);
+            })();
+        } else {
+            console.log("Tawk.to Chatbot placeholder loaded. Add your Property ID to activate.");
+        }
+    </script>
+</body>
+</html>
